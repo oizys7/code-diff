@@ -9,9 +9,10 @@ fn line_no(n: Option<usize>) -> String {
     format!("{:>5}", n.unwrap_or(0) + 1)
 }
 
-fn col(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) + '_') {
+fn col(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui)) {
+    let desired_size = egui::vec2(width, ui.available_height());
     let _ = ui.allocate_ui_with_layout(
-        egui::vec2(width, 0.0),
+        desired_size,
         egui::Layout::left_to_right(Align::Min),
         |ui| {
             ui.spacing_mut().item_spacing.x = 0.0;

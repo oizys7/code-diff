@@ -123,7 +123,9 @@ impl App {
                 self.branches = b;
                 self.error_message = None;
             }
-            Err(e) => self.error_message = Some(e),
+            Err(_) => {
+                self.branches.clear();
+            }
         }
         self.commits_a.clear();
         self.commits_b.clear();
@@ -179,13 +181,13 @@ impl eframe::App for App {
             }
 
             // ── Bottom: diff view ──
-                if let Some(ref diff) = self.current_diff {
+            if let Some(ref diff) = self.current_diff {
                 view::diff_panel::show(ui, diff);
-                } else if self.selected_file_index.is_some() {
-                    ui.label("Reading file content…");
-                } else {
-                    ui.label("Select a file to compare");
-                }
+            } else if self.selected_file_index.is_some() {
+                ui.label("Reading file content…");
+            } else {
+                ui.label("Select a file to compare");
+            }
         });
     }
 }
