@@ -1,5 +1,5 @@
 use crate::app::DiffResult;
-use egui::{FontFamily, RichText, Align};
+use egui::{Align, FontFamily, RichText};
 
 fn mono(s: &str) -> RichText {
     RichText::new(s).family(FontFamily::Monospace)
@@ -48,25 +48,84 @@ pub fn show(ui: &mut egui::Ui, diff: &DiffResult) {
                     // Each column gets a fixed-width child Ui with left-aligned content
                     match c.tag() {
                         ChangeTag::Equal => {
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(v)).wrap_mode(egui::TextWrapMode::Truncate)); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, mid_w, |ui| { ui.add(egui::Label::new(mono(&format!("{} {:<5}", line_no(c.old_index()), c.new_index().unwrap_or(0) + 1)).color(egui::Color32::GRAY))); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(v)).wrap_mode(egui::TextWrapMode::Truncate)); });
+                            col(ui, side_w, |ui| {
+                                ui.add(
+                                    egui::Label::new(mono(v))
+                                        .wrap_mode(egui::TextWrapMode::Truncate),
+                                );
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, mid_w, |ui| {
+                                ui.add(egui::Label::new(
+                                    mono(&format!(
+                                        "{} {:<5}",
+                                        line_no(c.old_index()),
+                                        c.new_index().unwrap_or(0) + 1
+                                    ))
+                                    .color(egui::Color32::GRAY),
+                                ));
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, side_w, |ui| {
+                                ui.add(
+                                    egui::Label::new(mono(v))
+                                        .wrap_mode(egui::TextWrapMode::Truncate),
+                                );
+                            });
                         }
                         ChangeTag::Delete => {
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(v).color(egui::Color32::RED)).wrap_mode(egui::TextWrapMode::Truncate)); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, mid_w, |ui| { ui.add(egui::Label::new(mono(&format!("{} {:5}", line_no(c.old_index()), "")).color(egui::Color32::GRAY))); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(" "))); });
+                            col(ui, side_w, |ui| {
+                                ui.add(
+                                    egui::Label::new(mono(v).color(egui::Color32::RED))
+                                        .wrap_mode(egui::TextWrapMode::Truncate),
+                                );
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, mid_w, |ui| {
+                                ui.add(egui::Label::new(
+                                    mono(&format!("{} {:5}", line_no(c.old_index()), ""))
+                                        .color(egui::Color32::GRAY),
+                                ));
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, side_w, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
                         }
                         ChangeTag::Insert => {
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, mid_w, |ui| { ui.add(egui::Label::new(mono(&format!("{:5} {:<5}", "", c.new_index().unwrap_or(0) + 1)).color(egui::Color32::GRAY))); });
-                            col(ui, gap, |ui| { ui.add(egui::Label::new(mono(" "))); });
-                            col(ui, side_w, |ui| { ui.add(egui::Label::new(mono(v).color(egui::Color32::GREEN)).wrap_mode(egui::TextWrapMode::Truncate)); });
+                            col(ui, side_w, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, mid_w, |ui| {
+                                ui.add(egui::Label::new(
+                                    mono(&format!(
+                                        "{:5} {:<5}",
+                                        "",
+                                        c.new_index().unwrap_or(0) + 1
+                                    ))
+                                    .color(egui::Color32::GRAY),
+                                ));
+                            });
+                            col(ui, gap, |ui| {
+                                ui.add(egui::Label::new(mono(" ")));
+                            });
+                            col(ui, side_w, |ui| {
+                                ui.add(
+                                    egui::Label::new(mono(v).color(egui::Color32::GREEN))
+                                        .wrap_mode(egui::TextWrapMode::Truncate),
+                                );
+                            });
                         }
                     }
                 });
@@ -76,7 +135,12 @@ pub fn show(ui: &mut egui::Ui, diff: &DiffResult) {
             let clip = ui.clip_rect();
             let y0 = clip.top().max(0.0);
             let y1 = clip.bottom();
-            ui.painter().vline(origin_x + side_w + gap / 2.0, y0..=y1, (1.0, sep));
-            ui.painter().vline(origin_x + side_w + mid_w + gap + gap / 2.0, y0..=y1, (1.0, sep));
+            ui.painter()
+                .vline(origin_x + side_w + gap / 2.0, y0..=y1, (1.0, sep));
+            ui.painter().vline(
+                origin_x + side_w + mid_w + gap + gap / 2.0,
+                y0..=y1,
+                (1.0, sep),
+            );
         });
 }

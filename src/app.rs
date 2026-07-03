@@ -77,11 +77,17 @@ impl App {
     pub fn refresh_diff_content(&mut self) {
         let idx = match self.selected_file_index {
             Some(i) => i,
-            None => { self.current_diff = None; return; }
+            None => {
+                self.current_diff = None;
+                return;
+            }
         };
         let file = match self.files.get(idx) {
             Some(f) => f,
-            None => { self.current_diff = None; return; }
+            None => {
+                self.current_diff = None;
+                return;
+            }
         };
         let repo = &self.git_config.repo_path;
         let a = &self.git_config.commit_a;
@@ -136,8 +142,16 @@ impl App {
     pub fn refresh_commits(&mut self, side: &str) {
         let repo = &self.git_config.repo_path;
         let (branch, commits, selected) = match side {
-            "a" => (&self.git_config.branch_a, &mut self.commits_a, &mut self.git_config.commit_a),
-            "b" => (&self.git_config.branch_b, &mut self.commits_b, &mut self.git_config.commit_b),
+            "a" => (
+                &self.git_config.branch_a,
+                &mut self.commits_a,
+                &mut self.git_config.commit_a,
+            ),
+            "b" => (
+                &self.git_config.branch_b,
+                &mut self.commits_b,
+                &mut self.git_config.commit_b,
+            ),
             _ => return,
         };
         selected.clear();
@@ -162,15 +176,12 @@ impl eframe::App for App {
         egui::CentralPanel::default().show(ui, |ui| {
             // ── Top section: source selector (left) + file tree (right) ──
             let top_h = 200.0;
-            ui.allocate_ui(
-                egui::vec2(ui.available_width(), top_h),
-                |ui| {
-                    ui.columns(2, |cols| {
-                        view::source_selector::show(&mut cols[0], self);
-                        view::file_list::show(&mut cols[1], self);
-                    });
-                },
-            );
+            ui.allocate_ui(egui::vec2(ui.available_width(), top_h), |ui| {
+                ui.columns(2, |cols| {
+                    view::source_selector::show(&mut cols[0], self);
+                    view::file_list::show(&mut cols[1], self);
+                });
+            });
 
             ui.separator();
 
