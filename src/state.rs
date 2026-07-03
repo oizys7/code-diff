@@ -12,6 +12,19 @@ pub enum FileStatus {
 }
 
 #[derive(Clone)]
+pub struct FileStatusFilter {
+    pub added: bool,
+    pub modified: bool,
+    pub deleted: bool,
+}
+
+impl Default for FileStatusFilter {
+    fn default() -> Self {
+        Self { added: true, modified: true, deleted: true }
+    }
+}
+
+#[derive(Clone)]
 pub struct DiffFile {
     pub path: String,
     pub status: FileStatus,

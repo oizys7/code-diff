@@ -23,6 +23,7 @@ pub struct App {
     pub current_diff: Option<DiffResult>,
     pub last_selected_file: Option<usize>,
     pub last_diff_pair: Option<(String, String)>,
+    pub file_filter: FileStatusFilter,
 }
 
 impl Default for App {
@@ -40,6 +41,7 @@ impl Default for App {
             current_diff: None,
             last_selected_file: None,
             last_diff_pair: None,
+            file_filter: FileStatusFilter::default(),
         }
     }
 }
